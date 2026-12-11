@@ -1,0 +1,20 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { ProxyModule } from './proxy/proxy.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { JwtMiddleware } from './auth/jwt.middleware.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    ProxyModule,
+    AuthModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService, JwtMiddleware],
+})
+export class AppModule {}
