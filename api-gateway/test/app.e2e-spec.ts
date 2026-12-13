@@ -1,16 +1,21 @@
+import { randomBytes } from 'node:crypto';
+import type { Server } from 'node:http';
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module.js';
+import { AppModule } from '../src/app.module.js';
 
 describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: INestApplication<Server>;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(ConfigService)
+      .useValue(new ConfigService({ JWT_SECRET: randomBytes(32).toString('hex') }))
+      .compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
@@ -20,10 +25,10 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Hello World!');
+      .expect('Campus OS API Gateway');
   });
 
   afterEach(async () => {
-    await app.close();
+    await app?.close();
   });
 });
