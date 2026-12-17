@@ -1,0 +1,14 @@
+{
+  "name": "@campus-os/web-session",
+  "version": "0.0.1",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "The signed-in Campus OS session, shared by every frontend on the same origin.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  }
+}

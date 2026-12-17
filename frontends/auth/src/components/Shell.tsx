@@ -1,8 +1,11 @@
-import { LogOut, UserRound, UsersRound } from 'lucide-react';
+import { LogOut, UserRound, UsersRound, UtensilsCrossed } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { ROLES, type User } from '../api';
-import { useSession } from '../session';
+import { useSession } from '@campus-os/web-session';
 import { Brand } from './Brand';
+
+/** Roles the food ordering frontend has pages for. */
+const FOOD_ROLES = ['student', 'restaurant_staff', 'admin'];
 
 export function Shell({ user }: { user: User }) {
   const { signOut } = useSession();
@@ -14,6 +17,12 @@ export function Shell({ user }: { user: User }) {
           <NavLink to="/" end>
             <UserRound size={18} aria-hidden /> Your account
           </NavLink>
+          {user.roles.some((role) => FOOD_ROLES.includes(role)) && (
+            // A separate frontend at /food/, so a page load, not a NavLink.
+            <a href="/food/">
+              <UtensilsCrossed size={18} aria-hidden /> Food
+            </a>
+          )}
           {user.roles.includes('admin') && (
             <NavLink to="/accounts">
               <UsersRound size={18} aria-hidden /> Accounts

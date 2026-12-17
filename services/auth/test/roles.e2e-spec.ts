@@ -23,6 +23,8 @@ describe('User administration (e2e)', () => {
     findById: async (id: string) => users[id] ?? null,
     findByEmail: async (email: string) =>
       Object.values(users).find((user) => user.email === email) ?? null,
+    findByIds: async (ids: string[]) =>
+      Object.values(users).filter((user) => ids.includes(user.id)),
     addRole: async (id: string, role: string) => {
       const user = users[id];
       if (user && !user.roles.includes(role)) user.roles.push(role);
@@ -60,7 +62,12 @@ describe('User administration (e2e)', () => {
 
     app = fixture.createNestApplication();
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+      // As in main.ts.
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
     jwt = app.get(JwtService, { strict: false });
@@ -129,6 +136,39 @@ describe('User administration (e2e)', () => {
     await find('nobody@example.com').expect(404);
     await find('not-an-email').expect(400);
     await find('sara@example.com', 'sara').expect(403);
+  });
+
+  it('lets only admins look users up by ID, in the order asked', async () => {
+    const karim = '6b236692e44780739e142b89';
+    const omar = '6b23669ce44780739e142b8d';
+    const gone = '6b23669ce44780739e142b99';
+    users[karim] = {
+      id: karim,
+      email: 'karim@example.com',
+      password: 'hash',
+      roles: ['restaurant_staff'],
+    };
+    users[omar] = { id: omar, email: 'omar@example.com', roles: ['student'] };
+    const lookup = (ids: string, by = 'admin') =>
+      request(app.getHttpServer())
+        .get('/auth/users/lookup')
+        .query({ ids })
+        .set('Authorization', as(by));
+
+    const found = await lookup(`${omar},${gone}, ${karim}`).expect(200);
+    expect(found.body).toEqual([
+      { id: omar, email: 'omar@example.com', roles: ['student'] },
+      { id: karim, email: 'karim@example.com', roles: ['restaurant_staff'] },
+    ]);
+    await lookup('not-an-id').expect(400);
+    await lookup('').expect(400);
+    await lookup(
+      Array.from(
+        { length: 51 },
+        (_, i) => gone.slice(0, -2) + String(i).padStart(2, '0'),
+      ).join(','),
+    ).expect(400);
+    await lookup(omar, 'sara').expect(403);
   });
 
   it('rejects unknown roles and users', async () => {

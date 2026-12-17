@@ -6,7 +6,7 @@ import { CodeStep } from '../components/CodeStep';
 import { ErrorNotice } from '../components/ErrorNotice';
 import { Field } from '../components/Field';
 import { clock, useRetryWait } from '../countdown';
-import { useSession } from '../session';
+import { useSession } from '@campus-os/web-session';
 
 type Values = { name: string; email: string; password: string };
 type Errors = Partial<Values>;
@@ -15,7 +15,12 @@ const UNIVERSITY_DOMAINS = (
   import.meta.env.VITE_ALLOWED_EMAIL_DOMAINS || 'edu,edu.eg'
 )
   .split(',')
-  .map((d: string) => d.trim().toLowerCase().replace(/^[.@]+/, ''))
+  .map((d: string) =>
+    d
+      .trim()
+      .toLowerCase()
+      .replace(/^[.@]+/, ''),
+  )
   .filter(Boolean);
 
 function isUniversityEmail(email: string) {
@@ -38,7 +43,7 @@ function validate({ name, email, password }: Values): Errors {
 
 export function SignUp() {
   const { start } = useSession();
-  const { state } = useLocation();
+  const { state, search } = useLocation();
   const [values, setValues] = useState<Values>({
     name: '',
     email: '',
@@ -163,7 +168,7 @@ export function SignUp() {
         </button>
         <p className="auth-switch">
           Already have an account?{' '}
-          <Link to="/signin" state={state}>
+          <Link to={{ pathname: '/signin', search }} state={state}>
             Sign in
           </Link>
         </p>

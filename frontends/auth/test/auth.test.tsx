@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router';
 import { expect, test, vi } from 'vitest';
 import type { LoginResult, Role } from '../src/api';
 import { App } from '../src/App';
-import { SessionProvider, tokenExpiry } from '../src/session';
+import { leave } from '../src/leave';
+import { SessionProvider, tokenExpiry } from '@campus-os/web-session';
 
 const STORAGE_KEY = 'campus-os.session';
 
@@ -197,9 +198,13 @@ test('a refused resend counts down on the resend button', async () => {
   );
   const user = open('/signup');
   await fillSignUp(user);
-  await user.click(await screen.findByRole('button', { name: 'send a new code' }));
+  await user.click(
+    await screen.findByRole('button', { name: 'send a new code' }),
+  );
 
-  expect(await screen.findByText('We just sent a code to this email.')).toBeVisible();
+  expect(
+    await screen.findByText('We just sent a code to this email.'),
+  ).toBeVisible();
   expect(
     screen.getByRole('button', { name: /resend in 0:(30|29)/ }),
   ).toBeDisabled();
@@ -262,7 +267,9 @@ test('a forgotten password is reset with an emailed code, then signs in', async 
   await user.type(screen.getByLabelText('University email'), 'sara@uni.edu');
   await user.click(screen.getByRole('link', { name: 'Forgot password?' }));
 
-  expect(screen.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: 'Reset your password' }),
+  ).toBeVisible();
   expect(screen.getByLabelText('University email')).toHaveValue('sara@uni.edu');
   await user.click(screen.getByRole('button', { name: 'Send code' }));
 
@@ -271,7 +278,9 @@ test('a forgotten password is reset with an emailed code, then signs in', async 
   await user.type(password, 'new-password');
   await user.click(screen.getByRole('button', { name: 'Save and sign in' }));
 
-  expect(await screen.findByRole('heading', { name: 'Your account' })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'Your account' }),
+  ).toBeVisible();
   expect(
     fetch.mock.calls.map(([url, init]) => [
       url.split('/api')[1],
@@ -312,8 +321,12 @@ test('a short new password is caught, and an expired reset starts over', async (
 
   await user.type(password, '-but-longer');
   await user.click(screen.getByRole('button', { name: 'Save and sign in' }));
-  expect(await screen.findByRole('heading', { name: 'Reset your password' })).toBeVisible();
-  expect(screen.getByRole('alert')).toHaveTextContent('This reset has expired. Start again.');
+  expect(
+    await screen.findByRole('heading', { name: 'Reset your password' }),
+  ).toBeVisible();
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'This reset has expired. Start again.',
+  );
 });
 
 test('an expired stored session asks to sign in again', () => {
@@ -405,4 +418,49 @@ test('an unknown email shows the message from the service', async () => {
   await user.type(screen.getByLabelText(/Find an account/), omar.email);
   await user.click(screen.getByRole('button', { name: 'Find account' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('User not found');
+});
+
+test('signing in from another frontend goes back to it', async () => {
+  const to = vi.spyOn(leave, 'to').mockImplementation(() => {});
+  server([200, login()]);
+  const user = open('/signin?next=%2Ffood%2Forders');
+  await fillSignIn(user);
+  await waitFor(() => expect(to).toHaveBeenCalledWith('/food/orders'));
+  to.mockRestore();
+});
+
+test('the way back survives a detour to sign-up', async () => {
+  const to = vi.spyOn(leave, 'to').mockImplementation(() => {});
+  server([200, login()]);
+  const user = open('/signin?next=%2Ffood%2F');
+  await user.click(screen.getByRole('link', { name: 'Create an account' }));
+  await user.click(await screen.findByRole('link', { name: 'Sign in' }));
+  await fillSignIn(user);
+  await waitFor(() => expect(to).toHaveBeenCalledWith('/food/'));
+  to.mockRestore();
+});
+
+test('a return address on another site is ignored', async () => {
+  const to = vi.spyOn(leave, 'to').mockImplementation(() => {});
+  server([200, login()]);
+  const user = open('/signin?next=%2F%2Fevil.example');
+  await fillSignIn(user);
+  expect(
+    await screen.findByRole('heading', { name: 'Your account' }),
+  ).toBeVisible();
+  expect(to).not.toHaveBeenCalled();
+  to.mockRestore();
+});
+
+test('the sidebar links to food for students, staff and admins only', () => {
+  open('/', login(['student']));
+  expect(screen.getByRole('link', { name: 'Food' })).toHaveAttribute(
+    'href',
+    '/food/',
+  );
+});
+
+test('accounts without a food role see no food link', () => {
+  open('/', login(['lecturer']));
+  expect(screen.queryByRole('link', { name: 'Food' })).not.toBeInTheDocument();
 });

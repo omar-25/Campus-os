@@ -7,7 +7,7 @@ import { CodeStep } from '../components/CodeStep';
 import { ErrorNotice } from '../components/ErrorNotice';
 import { Field } from '../components/Field';
 import { clock, useRetryWait } from '../countdown';
-import { useSession } from '../session';
+import { useSession } from '@campus-os/web-session';
 
 type Step =
   | { name: 'email' }
@@ -16,7 +16,7 @@ type Step =
 
 export function ForgotPassword() {
   const { start } = useSession();
-  const { state } = useLocation();
+  const { state, search } = useLocation();
   const [email, setEmail] = useState<string>(state?.email ?? '');
   const [emailError, setEmailError] = useState('');
   const [formError, setFormError] = useState('');
@@ -95,7 +95,9 @@ export function ForgotPassword() {
             backLabel="Use a different email"
             onBack={() => restart()}
             onRestart={restart}
-            verify={(code) => api.verifyResetCode({ resetId: reset.resetId, code })}
+            verify={(code) =>
+              api.verifyResetCode({ resetId: reset.resetId, code })
+            }
             resend={() => api.resendResetCode(reset.resetId)}
             successText="Code confirmed"
             onVerified={({ resetToken }) =>
@@ -150,7 +152,11 @@ export function ForgotPassword() {
   return (
     <AuthLayout>
       <form key="email" className={slide} onSubmit={sendCode} noValidate>
-        <Link className="back-link" to="/signin" state={state}>
+        <Link
+          className="back-link"
+          to={{ pathname: '/signin', search }}
+          state={state}
+        >
           <ArrowLeft size={16} aria-hidden /> Back to sign in
         </Link>
         <h1>Reset your password</h1>

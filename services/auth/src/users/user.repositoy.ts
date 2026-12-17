@@ -26,6 +26,12 @@ export class UsersRepository {
       .exec();
   }
 
+  async findByIds(ids: string[]): Promise<UserDocument[]> {
+    const valid = ids.filter((id) => isValidObjectId(id));
+    if (!valid.length) return [];
+    return this.userModel.find({ _id: { $in: valid } }).exec();
+  }
+
   async findById(id: string): Promise<UserDocument | null> {
     if (!isValidObjectId(id)) return null;
     return this.userModel.findById(id).exec();

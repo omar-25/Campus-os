@@ -2,6 +2,7 @@
   "private": true,
   "workspaces": [
     "frontends/*",
+    "packages/*",
     "services/*"
   ],
   "devDependencies": {
@@ -10,9 +11,9 @@
     "typescript": "^6.0.3"
   },
   "scripts": {
-    "dev": "concurrently -n gateway,auth,web -c blue,green,cyan \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run dev:frontend\"",
+    "dev": "concurrently -n gateway,auth,food,web -c blue,green,red,cyan \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run start:dev -w food-ordering\" \"npm run dev:frontend\"",
     "dev:services": "concurrently -n gateway,auth,chat,help,food -c blue,green,magenta,yellow,red \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run start:dev -w student-chat\" \"npm start -w help-hub\" \"npm run start:dev -w food-ordering\"",
-    "dev:frontend": "npm run dev -w auth-frontend",
+    "dev:frontend": "concurrently -n auth-web,food-web -c cyan,yellow \"npm run dev -w auth-frontend\" \"npm run dev -w food-frontend\"",
     "check:boundaries": "depcruise \"@(services|frontends|packages)\" --output-type err-long"
   }
 }

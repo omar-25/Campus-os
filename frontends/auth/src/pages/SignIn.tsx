@@ -3,11 +3,11 @@ import { Link, useLocation } from 'react-router';
 import { api, ApiError } from '../api';
 import { AuthLayout } from '../components/AuthLayout';
 import { Field } from '../components/Field';
-import { useSession } from '../session';
+import { useSession } from '@campus-os/web-session';
 
 export function SignIn() {
   const { start, expired } = useSession();
-  const { state } = useLocation();
+  const { state, search } = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -66,7 +66,10 @@ export function SignIn() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <p className="forgot">
-          <Link to="/forgot-password" state={{ ...state, email: email.trim() }}>
+          <Link
+            to={{ pathname: '/forgot-password', search }}
+            state={{ ...state, email: email.trim() }}
+          >
             Forgot password?
           </Link>
         </p>
@@ -75,7 +78,7 @@ export function SignIn() {
         </button>
         <p className="auth-switch">
           New here?{' '}
-          <Link to="/signup" state={state}>
+          <Link to={{ pathname: '/signup', search }} state={state}>
             Create an account
           </Link>
         </p>

@@ -1,16 +1,29 @@
+import { useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { Shell } from './components/Shell';
+import { leave } from './leave';
 import { Account } from './pages/Account';
 import { Accounts } from './pages/Accounts';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { SignIn } from './pages/SignIn';
 import { SignUp } from './pages/SignUp';
-import { useSession } from './session';
+import { safeReturnPath, useSession } from '@campus-os/web-session';
 
+/**
+ * Other frontends (e.g. /food/) send signed-out users here with
+ * `?next=<their path>`. They are separate apps, so going back is a page load.
+ */
 function SignedOutOnly() {
   const { session } = useSession();
-  const { state } = useLocation();
-  return session ? <Navigate to={state?.from ?? '/'} replace /> : <Outlet />;
+  const { state, search } = useLocation();
+  const next = safeReturnPath(new URLSearchParams(search).get('next'));
+
+  useEffect(() => {
+    if (session && next) leave.to(next);
+  }, [session, next]);
+
+  if (!session) return <Outlet />;
+  return next ? null : <Navigate to={state?.from ?? '/'} replace />;
 }
 
 function SignedInOnly() {

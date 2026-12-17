@@ -1,5 +1,5 @@
 import { ROLES } from '../api';
-import { useSession } from '../session';
+import { useSession } from '@campus-os/web-session';
 
 export function Account() {
   const { session, signOut } = useSession();

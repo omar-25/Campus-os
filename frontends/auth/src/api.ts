@@ -1,20 +1,7 @@
-export const ROLES = {
-  student: 'Student',
-  admin: 'Admin',
-  restaurant_staff: 'Restaurant staff',
-  alumni: 'Alumni',
-  club_member: 'Club member',
-  lecturer: 'Lecturer',
-} as const;
+import type { Role, Session, User } from '@campus-os/web-session';
 
-export type Role = keyof typeof ROLES;
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  roles: Role[];
-}
+export { ROLES } from '@campus-os/web-session';
+export type { Role, User };
 
 export interface SignupStarted {
   signupId: string;
@@ -30,10 +17,7 @@ export interface ResetStarted {
   resendAt: string;
 }
 
-export interface LoginResult {
-  accessToken: string;
-  user: User;
-}
+export type LoginResult = Session;
 
 /** `status` is 0 when no response arrived. */
 export class ApiError extends Error {

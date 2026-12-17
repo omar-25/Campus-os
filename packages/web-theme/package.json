@@ -1,0 +1,14 @@
+{
+  "name": "@campus-os/web-theme",
+  "version": "0.0.1",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Colours, type and shared layout styles for Campus OS frontends.",
+  "type": "module",
+  "exports": {
+    "./theme.css": "./theme.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1"
+  }
+}

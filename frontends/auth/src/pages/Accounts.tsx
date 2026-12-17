@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { api, ApiError, ROLES, type Role, type User } from '../api';
 import { Field } from '../components/Field';
-import { useSession } from '../session';
+import { useSession } from '@campus-os/web-session';
 
 const ALL_ROLES = Object.keys(ROLES) as Role[];
 

@@ -18,7 +18,12 @@ export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
   private toSafe(user: UserDocument): SafeUser {
-    return { id: user.id, name: user.name, email: user.email, roles: user.roles };
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      roles: user.roles,
+    };
   }
 
   async create(data: CreateUserData): Promise<SafeUser> {
@@ -54,6 +59,16 @@ export class UsersService {
     return this.toSafe(user);
   }
 
+  /** The users that exist among `ids`, in the order asked for. */
+  async lookupByIds(ids: string[]): Promise<SafeUser[]> {
+    const found = new Map(
+      (await this.usersRepository.findByIds(ids)).map((user) => [
+        user.id as string,
+        this.toSafe(user),
+      ]),
+    );
+    return ids.flatMap((id) => found.get(id) ?? []);
+  }
 
   async update(
     id: string,
