@@ -1,4 +1,12 @@
-import { LogOut, UserRound, UsersRound, UtensilsCrossed } from 'lucide-react';
+import {
+  Hash,
+  LogOut,
+  MessageSquare,
+  Shield,
+  UserRound,
+  UsersRound,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { ROLES, type User } from '../api';
 import { useSession } from '@campus-os/web-session';
@@ -9,6 +17,8 @@ const FOOD_ROLES = ['student', 'restaurant_staff', 'admin'];
 
 export function Shell({ user }: { user: User }) {
   const { signOut } = useSession();
+  const isStudent = user.roles.includes('student');
+  const isAdmin = user.roles.includes('admin');
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -23,7 +33,26 @@ export function Shell({ user }: { user: User }) {
               <UtensilsCrossed size={18} aria-hidden /> Food
             </a>
           )}
-          {user.roles.includes('admin') && (
+          {(isStudent || isAdmin) && (
+            <>
+              <a href={isStudent ? '/chat/' : '/chat/manage'}>
+                <MessageSquare size={18} aria-hidden /> Chat
+              </a>
+              <div className="nav-children" role="group" aria-label="Chat">
+                {isStudent && (
+                  <a href="/chat/rooms">
+                    <Hash size={16} aria-hidden /> Course Rooms
+                  </a>
+                )}
+                {isAdmin && (
+                  <a href="/chat/manage">
+                    <Shield size={16} aria-hidden /> Manage Rooms
+                  </a>
+                )}
+              </div>
+            </>
+          )}
+          {isAdmin && (
             <NavLink to="/accounts">
               <UsersRound size={18} aria-hidden /> Accounts
             </NavLink>

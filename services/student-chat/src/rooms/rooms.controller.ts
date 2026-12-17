@@ -19,49 +19,52 @@ import { CreateSubgroupDto } from './dto/create-subgroup.dto.js';
 @Controller('rooms')
 @UseGuards(JwtGuard)
 export class RoomsController {
-  constructor(
-    private readonly roomsService: RoomsService,
-  ) {}
+  constructor(private readonly roomsService: RoomsService) {}
 
   @Get('my-rooms')
-  getMyRooms(@Req() request: any) {
-    if (!request.user.roles.includes('student')) {
-      throw new ForbiddenException('Students only');
-    }
-
-    return this.roomsService.getMyRooms(
-      request.user.sub,
-    );
+  getMyRooms(@Req() request: { user: { sub: string; roles: string[] } }) {
+    return this.roomsService.getMyRooms(request.user.sub, request.user.roles);
   }
 
-  @Post('join/:courseId')
-  joinCourseRoom(
-    @Req() request: any,
-    @Param('courseId') courseId: string,
+  @Get('available')
+  getAvailableRooms(
+    @Req() request: { user: { sub: string; roles: string[] } },
   ) {
     if (!request.user.roles.includes('student')) {
       throw new ForbiddenException('Students only');
     }
+    return this.roomsService.getAvailableRooms(request.user.sub);
+  }
 
-    return this.roomsService.joinCourseRoom(
-      request.user.sub,
-      courseId,
-    );
+  @Post('join/:courseId')
+  joinCourseRoom(@Req() request: any, @Param('courseId') courseId: string) {
+    if (!request.user.roles.includes('student')) {
+      throw new ForbiddenException('Students only');
+    }
+
+    return this.roomsService.joinCourseRoom(request.user.sub, courseId);
   }
 
   @Post('subgroups')
-  createSubgroup(
-    @Req() request: any,
+  requestSubgroup(
+    @Req() request: { user: { sub: string; roles: string[] } },
     @Body() dto: CreateSubgroupDto,
   ) {
     if (!request.user.roles.includes('student')) {
       throw new ForbiddenException('Students only');
     }
 
-    return this.roomsService.createSubgroup(
-      request.user.sub,
-      dto,
-    );
+    return this.roomsService.requestSubgroup(request.user.sub, dto);
+  }
+
+  @Get('subgroup-requests')
+  getMySubgroupRequests(
+    @Req() request: { user: { sub: string; roles: string[] } },
+  ) {
+    if (!request.user.roles.includes('student')) {
+      throw new ForbiddenException('Students only');
+    }
+    return this.roomsService.getMySubgroupRequests(request.user.sub);
   }
 
   @Get(':parentRoomId/subgroups')
@@ -73,24 +76,15 @@ export class RoomsController {
       throw new ForbiddenException('Students only');
     }
 
-    return this.roomsService.getSubgroups(
-      request.user.sub,
-      parentRoomId,
-    );
+    return this.roomsService.getSubgroups(request.user.sub, parentRoomId);
   }
 
   @Post('subgroups/:subgroupId/join')
-  joinSubgroup(
-    @Req() request: any,
-    @Param('subgroupId') subgroupId: string,
-  ) {
+  joinSubgroup(@Req() request: any, @Param('subgroupId') subgroupId: string) {
     if (!request.user.roles.includes('student')) {
       throw new ForbiddenException('Students only');
     }
 
-    return this.roomsService.joinSubgroup(
-      request.user.sub,
-      subgroupId,
-    );
+    return this.roomsService.joinSubgroup(request.user.sub, subgroupId);
   }
 }

@@ -8,6 +8,9 @@ export class Room {
   @Prop({ required: true, trim: true })
   name: string;
 
+  @Prop({ trim: true, default: '', maxlength: 500 })
+  description?: string;
+
   @Prop({ required: true })
   courseId: string;
 
