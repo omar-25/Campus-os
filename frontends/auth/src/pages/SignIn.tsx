@@ -65,6 +65,11 @@ export function SignIn() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        <p className="forgot">
+          <Link to="/forgot-password" state={{ ...state, email: email.trim() }}>
+            Forgot password?
+          </Link>
+        </p>
         <button className="button button-wide" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>

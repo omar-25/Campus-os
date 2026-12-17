@@ -2,6 +2,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { Shell } from './components/Shell';
 import { Account } from './pages/Account';
 import { Accounts } from './pages/Accounts';
+import { ForgotPassword } from './pages/ForgotPassword';
 import { SignIn } from './pages/SignIn';
 import { SignUp } from './pages/SignUp';
 import { useSession } from './session';
@@ -37,6 +38,7 @@ export function App() {
       <Route element={<SignedOutOnly />}>
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
       </Route>
       <Route element={<SignedInOnly />}>
         <Route index element={<Account />} />

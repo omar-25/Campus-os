@@ -16,6 +16,20 @@ export interface User {
   roles: Role[];
 }
 
+export interface SignupStarted {
+  signupId: string;
+  email: string;
+  expiresAt: string;
+  resendAt: string;
+}
+
+export interface ResetStarted {
+  resetId: string;
+  email: string;
+  expiresAt: string;
+  resendAt: string;
+}
+
 export interface LoginResult {
   accessToken: string;
   user: User;
@@ -26,6 +40,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly retryAfter?: number,
   ) {
     super(message);
   }
@@ -67,7 +82,12 @@ async function request<T>(
   }
   // NestJS sends a string, or a list of strings when validation fails.
   const message = [data?.message ?? 'Something went wrong. Try again.'].flat();
-  throw new ApiError(response.status, message.join('. '));
+  const retryAfter = Number(data?.retryAfter);
+  throw new ApiError(
+    response.status,
+    message.join('. '),
+    retryAfter > 0 ? retryAfter : undefined,
+  );
 }
 
 const rolesPath = (userId: string) =>
@@ -75,7 +95,29 @@ const rolesPath = (userId: string) =>
 
 export const api = {
   signUp: (body: { name: string; email: string; password: string }) =>
-    request<User>('POST', '/auth/signup', { body }),
+    request<SignupStarted>('POST', '/auth/signup', { body }),
+
+  verifySignup: (body: { signupId: string; code: string }) =>
+    request<LoginResult>('POST', '/auth/signup/verify', { body }),
+
+  resendSignupCode: (signupId: string) =>
+    request<SignupStarted>('POST', '/auth/signup/resend', {
+      body: { signupId },
+    }),
+
+  forgotPassword: (email: string) =>
+    request<ResetStarted>('POST', '/auth/password/forgot', { body: { email } }),
+
+  resendResetCode: (resetId: string) =>
+    request<ResetStarted>('POST', '/auth/password/resend', {
+      body: { resetId },
+    }),
+
+  verifyResetCode: (body: { resetId: string; code: string }) =>
+    request<{ resetToken: string }>('POST', '/auth/password/verify', { body }),
+
+  resetPassword: (body: { resetToken: string; password: string }) =>
+    request<LoginResult>('POST', '/auth/password/reset', { body }),
 
   signIn: (body: { email: string; password: string }) =>
     request<LoginResult>('POST', '/auth/login', { body }),
