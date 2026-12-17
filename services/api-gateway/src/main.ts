@@ -40,6 +40,17 @@ async function bootstrap() {
     proxyService.createProxy('Help Hub', 'HELP_SERVICE_URL', 'help'),
   );
 
+  app.use(
+    '/api/food/payments/webhook',
+    proxyService.createProxy('Food', 'FOOD_SERVICE_URL', 'food/payments/webhook'),
+  );
+
+  app.use(
+    '/api/food',
+    authenticate,
+    proxyService.createProxy('Food', 'FOOD_SERVICE_URL', 'food'),
+  );
+
   const port = Number(configService.get('PORT') ?? 4000);
 
   await app.listen(port);

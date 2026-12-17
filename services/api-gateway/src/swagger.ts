@@ -6,10 +6,9 @@ const services = [
   { name: 'Auth', envKey: 'AUTH_SERVICE_URL', prefix: 'auth' },
   { name: 'Chat', envKey: 'CHAT_SERVICE_URL', prefix: 'chat' },
   { name: 'Help Hub', envKey: 'HELP_SERVICE_URL', prefix: 'help' },
+  { name: 'Food', envKey: 'FOOD_SERVICE_URL', prefix: 'food' },
 ];
 
-// One docs page for every service, at /api/docs. To add a service, list it above.
-// Call this before the authenticated proxies so the docs need no token.
 export function setupSwagger(
   app: INestApplication,
   proxyService: ProxyService,

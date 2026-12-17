@@ -11,7 +11,7 @@
   },
   "scripts": {
     "dev": "concurrently -n gateway,auth,web -c blue,green,cyan \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run dev:frontend\"",
-    "dev:services": "concurrently -n gateway,auth, -c blue,green,magenta,yellow \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run start:dev -w student-chat\" \"npm start -w help-hub\"",
+    "dev:services": "concurrently -n gateway,auth,chat,help,food -c blue,green,magenta,yellow,red \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run start:dev -w student-chat\" \"npm start -w help-hub\" \"npm run start:dev -w food-ordering\"",
     "dev:frontend": "npm run dev -w auth-frontend",
     "check:boundaries": "depcruise \"@(services|frontends|packages)\" --output-type err-long"
   }
