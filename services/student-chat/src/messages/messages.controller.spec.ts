@@ -7,8 +7,11 @@ import { MessagesService } from './messages.service.js';
 
 describe('MessagesController', () => {
   let controller: MessagesController;
-  const messagesService = { deleteMessage: vi.fn() };
-  const messagesGateway = { notifyMessageDeleted: vi.fn() };
+  const messagesService = { deleteMessage: vi.fn(), sendMessage: vi.fn() };
+  const messagesGateway = {
+    notifyMessageDeleted: vi.fn(),
+    clearTyping: vi.fn(),
+  };
   const request = { user: { sub: 'ST001', roles: ['student'] } };
   const deletion = {
     messageId: '6a0000000000000000000001',
@@ -31,6 +34,19 @@ describe('MessagesController', () => {
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
+  });
+
+  it('clears typing when REST successfully sends a message', async () => {
+    const dto = { roomId: deletion.roomId, content: 'Done' };
+    const message = { ...dto, senderId: request.user.sub };
+    messagesService.sendMessage.mockResolvedValue(message);
+    await expect(controller.sendMessage(request, dto)).resolves.toEqual(
+      message,
+    );
+    expect(messagesGateway.clearTyping).toHaveBeenCalledExactlyOnceWith(
+      dto.roomId,
+      request.user.sub,
+    );
   });
 
   it('publishes and returns the IDs after deletion succeeds', async () => {

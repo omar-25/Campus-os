@@ -13,10 +13,163 @@ import { MessagesService } from './messages.service.js';
 
 describe('MessagesGateway', () => {
   const jwtService = new JwtService({ secret: 'student-chat-test' });
-  const roomsService = { validateRoomAccess: vi.fn() };
+  const roomsService = {
+    getRoom: vi.fn(),
+    validateRoomAccess: vi.fn(),
+    memberState: vi.fn(),
+    getMyRooms: vi.fn(),
+    getRoomMembers: vi.fn(),
+    kickMember:
+      vi.fn<
+        (
+          roomId: string,
+          studentId: string,
+          beforeCommit: (rooms: string[]) => Promise<void>,
+        ) => Promise<{ roomIds: string[]; studentId: string }>
+      >(),
+  };
   const messagesService = { sendMessage: vi.fn() };
 
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+    roomsService.memberState.mockResolvedValue({ muted: false });
+    roomsService.getMyRooms.mockResolvedValue([]);
+    roomsService.getRoomMembers.mockResolvedValue([]);
+    roomsService.kickMember.mockImplementation(
+      async (roomId, studentId, beforeCommit) => {
+        const roomIds = [roomId];
+        await beforeCommit(roomIds);
+        return { roomIds, studentId };
+      },
+    );
+  });
+
+  it('broadcasts typing only in the authorized room, clears on send, and rejects muted or unjoined users', async () => {
+    const roomId = '6a0000000000000000000001';
+    const channel = { roomId };
+    roomsService.getRoom.mockResolvedValue({ _id: roomId });
+    roomsService.validateRoomAccess.mockResolvedValue({ _id: roomId });
+    roomsService.memberState.mockImplementation(
+      async (_, studentId: string) => ({
+        muted: studentId === 'MUTED',
+        displayName: studentId === 'ST001' ? 'Kareem' : undefined,
+      }),
+    );
+    messagesService.sendMessage.mockResolvedValue({
+      _id: 'message-id',
+      roomId,
+    });
+    const { app, url } = await startGateway();
+    const [author, receiver, outsider, muted] = [
+      'ST001',
+      'ST002',
+      'OUT',
+      'MUTED',
+    ].map((id) => createClient(url, signStudentToken(30, id)));
+    const clients = [author, receiver, outsider, muted];
+    const hidden = vi.fn();
+    outsider.on('roomTypingChanged', hidden);
+    try {
+      await Promise.all(
+        clients.map(async (client) => {
+          const ready = waitForEvent(client, 'connected');
+          client.connect();
+          await ready;
+          if (client !== outsider)
+            await client.timeout(2000).emitWithAck('joinRoom', channel);
+        }),
+      );
+      const unjoined = waitForEvent(outsider, 'exception');
+      outsider.emit('typingStart', channel);
+      await expect(unjoined).resolves.toMatchObject({
+        message: 'Join the WebSocket room first',
+      });
+      const forbidden = waitForEvent(muted, 'exception');
+      muted.emit('typingStart', channel);
+      await expect(forbidden).resolves.toMatchObject({
+        message: 'You are muted in this room',
+      });
+      const started = waitForEvent(receiver, 'roomTypingChanged');
+      author.emit('typingStart', { roomId, displayName: 'Spoofed name' });
+      await expect(started).resolves.toEqual({
+        roomId,
+        studentId: 'ST001',
+        displayName: 'Kareem',
+        typing: true,
+      });
+      const stopped = waitForEvent(receiver, 'roomTypingChanged');
+      await author
+        .timeout(2000)
+        .emitWithAck('sendMessage', { roomId, content: 'Finished typing' });
+      await expect(stopped).resolves.toEqual({
+        roomId,
+        studentId: 'ST001',
+        typing: false,
+      });
+      const restarted = waitForEvent(receiver, 'roomTypingChanged');
+      author.emit('typingStart', channel);
+      await expect(restarted).resolves.toMatchObject({ typing: true });
+      const kicked = waitForEvent(receiver, 'roomTypingChanged');
+      await app.get(MessagesGateway).kickMember(roomId, 'ST001');
+      await expect(kicked).resolves.toEqual({
+        roomId,
+        studentId: 'ST001',
+        typing: false,
+      });
+      expect(hidden).not.toHaveBeenCalled();
+    } finally {
+      clients.forEach((client) => client.disconnect());
+      await app.close();
+    }
+  });
+
+  it('keeps request decisions private and refreshes only the authorized course’s subgroup catalog', async () => {
+    const parentRoomId = '6a0000000000000000000001';
+    roomsService.validateRoomAccess.mockResolvedValue({ _id: parentRoomId });
+    const { app, url } = await startGateway();
+    const clients = ['ST001', 'ST001', 'ST002', 'unrelated'].map((id) =>
+      createClient(url, signStudentToken(30, id)),
+    );
+    const [tab, device, peer, other] = clients;
+    const hidden = vi.fn();
+    peer.on('subgroupRequestUpdated', hidden);
+    other.on('subgroupRequestUpdated', hidden);
+    other.on('roomSubgroupsChanged', hidden);
+    try {
+      await Promise.all(
+        clients.map(async (socket) => {
+          const ready = waitForEvent(socket, 'connected');
+          socket.connect();
+          await ready;
+        }),
+      );
+      await peer
+        .timeout(2000)
+        .emitWithAck('joinRoom', { roomId: parentRoomId });
+      const updated = waitForEvent(peer, 'roomSubgroupsChanged');
+      for (const status of ['approved', 'rejected']) {
+        const requestId = '6a0000000000000000000003';
+        const received = [tab, device].map((socket) =>
+          waitForEvent(socket, 'subgroupRequestUpdated'),
+        );
+        app.get(MessagesGateway).notifySubgroupRequest({
+          _id: requestId,
+          studentId: 'ST001',
+          status,
+          parentRoomId,
+        });
+        await expect(Promise.all(received)).resolves.toEqual([
+          { requestId, status },
+          { requestId, status },
+        ]);
+      }
+      await expect(updated).resolves.toEqual({ parentRoomId });
+      expect(hidden).not.toHaveBeenCalled();
+    } finally {
+      clients.forEach((socket) => socket.disconnect());
+      await app.close();
+    }
+  });
 
   it('disconnects a student when the socket JWT expires', async () => {
     const module = await createTestingModule();
@@ -29,6 +182,7 @@ describe('MessagesGateway', () => {
       data: {},
       handshake: { auth: { token: signStudentToken(2) } },
       emit: vi.fn(),
+      join: vi.fn(),
       disconnect: vi.fn(),
     };
     const socket = client as unknown as Socket;
@@ -136,7 +290,12 @@ describe('MessagesGateway', () => {
       for (const client of [sender, member]) {
         await expect(
           client.timeout(2000).emitWithAck('joinRoom', { roomId }),
-        ).resolves.toEqual({ success: true, roomId });
+        ).resolves.toEqual({
+          success: true,
+          roomId,
+          muted: false,
+          members: [],
+        });
       }
       for (const [event, payload] of [
         ['joinRoom', { roomId }],
@@ -170,8 +329,322 @@ describe('MessagesGateway', () => {
     }
   });
 
+  it('keeps a member online across two connections and resynchronizes after reconnect', async () => {
+    const roomId = '6a0000000000000000000001';
+    const member = { studentId: 'ST001', muted: false };
+    roomsService.getMyRooms.mockImplementation(async (id: string) =>
+      id === member.studentId ? [{ _id: roomId }] : [],
+    );
+    roomsService.getRoomMembers.mockResolvedValue([member]);
+    roomsService.validateRoomAccess.mockImplementation(async (id: string) => {
+      if (id === 'outsider') throw new ForbiddenException();
+      return { _id: roomId };
+    });
+    const { app, url } = await startGateway();
+    const admin = createClient(
+      url,
+      jwtService.sign({ sub: 'ADMIN', roles: ['admin'] }, { expiresIn: 30 }),
+    );
+    const first = createClient(url, signStudentToken(30));
+    const second = createClient(url, signStudentToken(30));
+    const outsider = createClient(url, signStudentToken(30, 'outsider'));
+    const hidden = vi.fn();
+    outsider.on('roomPresenceChanged', hidden);
+    outsider.on('roomMembersChanged', hidden);
+    const socketGateway = app.get(MessagesGateway);
+    const presence = vi.fn();
+    admin.on('roomPresenceChanged', presence);
+    const join = (socket: ClientSocket) =>
+      socket.timeout(2000).emitWithAck('joinRoom', { roomId });
+    async function connect(socket: ClientSocket) {
+      const ready = waitForEvent(socket, 'connected');
+      socket.connect();
+      await ready;
+    }
+
+    try {
+      await connect(outsider);
+      await connect(admin);
+      await expect(join(admin)).resolves.toMatchObject({
+        members: [{ ...member, online: false }],
+      });
+      const online = waitForEvent(admin, 'roomPresenceChanged');
+      await connect(first);
+      await expect(online).resolves.toEqual({
+        roomId,
+        studentId: 'ST001',
+        online: true,
+      });
+      await connect(second);
+      const gone = new Promise<void>((resolve) =>
+        socketGateway.server.sockets.sockets
+          .get(first.id!)!
+          .once('disconnect', () => resolve()),
+      );
+      first.disconnect();
+      await gone;
+      await expect(join(admin)).resolves.toMatchObject({
+        members: [{ ...member, online: true }],
+      });
+      expect(presence).toHaveBeenCalledOnce();
+
+      const offline = waitForEvent(admin, 'roomPresenceChanged');
+      second.disconnect();
+      await expect(offline).resolves.toEqual({
+        roomId,
+        studentId: 'ST001',
+        online: false,
+      });
+
+      const back = waitForEvent(admin, 'roomPresenceChanged');
+      await connect(first);
+      await expect(back).resolves.toEqual({
+        roomId,
+        studentId: 'ST001',
+        online: true,
+      });
+      await expect(join(first)).resolves.toMatchObject({
+        members: [{ ...member, online: true }],
+      });
+      expect(hidden).not.toHaveBeenCalled();
+
+      const dto = { roomId, content: 'Live admin message' };
+      const message = { ...dto, _id: 'message-id', senderId: 'ADMIN' };
+      messagesService.sendMessage.mockResolvedValue(message);
+      const received = waitForEvent(first, 'newMessage');
+      await expect(
+        admin.timeout(2000).emitWithAck('sendMessage', dto),
+      ).resolves.toEqual({ success: true, messageId: message._id });
+      await expect(received).resolves.toEqual(message);
+      expect(messagesService.sendMessage).toHaveBeenCalledExactlyOnceWith(
+        'ADMIN',
+        dto,
+        ['admin'],
+        expect.stringMatching(/^Bearer /),
+      );
+    } finally {
+      for (const socket of [admin, first, second, outsider])
+        socket.disconnect();
+      await app.close();
+    }
+  });
+
+  it('targets mute and kick events and removes active sockets on kick and deletion', async () => {
+    const roomId = '6a0000000000000000000001';
+    roomsService.validateRoomAccess.mockResolvedValue({ _id: roomId });
+    const { app, url } = await startGateway();
+    const gateway = app.get(MessagesGateway);
+    const a = createClient(url, signStudentToken(30, 'ST001'));
+    const b = createClient(url, signStudentToken(30, 'ST002'));
+    const unexpected = vi.fn();
+    b.on('roomMuteChanged', unexpected);
+    try {
+      for (const socket of [a, b]) {
+        const connected = waitForEvent(socket, 'connected');
+        socket.connect();
+        await connected;
+        await socket.timeout(2000).emitWithAck('joinRoom', { roomId });
+      }
+      const mute = waitForEvent(a, 'roomMuteChanged');
+      gateway.notifyMuted({ roomId, studentId: 'ST001', muted: true });
+      await expect(mute).resolves.toEqual({ roomId, muted: true });
+      messagesService.sendMessage.mockRejectedValueOnce(
+        new ForbiddenException('You are muted in this room'),
+      );
+      const denied = waitForEvent(a, 'exception');
+      a.emit('sendMessage', { roomId, content: 'Blocked' });
+      await expect(denied).resolves.toMatchObject({
+        message: 'You are muted in this room',
+      });
+      expect(unexpected).not.toHaveBeenCalled();
+
+      const kicked = waitForEvent(a, 'roomAccessRevoked');
+      await gateway.kickMember(roomId, 'ST001');
+      await expect(kicked).resolves.toEqual({ roomId, reason: 'kicked' });
+      expect(await gateway.server.in(`room:${roomId}`).allSockets()).toEqual(
+        new Set([b.id]),
+      );
+      const deleted = waitForEvent(b, 'roomAccessRevoked');
+      gateway.notifyRoomsDeleted({
+        roomIds: [roomId],
+        memberships: [{ roomId, studentId: 'ST002' }],
+      });
+      await expect(deleted).resolves.toEqual({ roomId, reason: 'deleted' });
+      expect(
+        (await gateway.server.in(`room:${roomId}`).allSockets()).size,
+      ).toBe(0);
+    } finally {
+      a.disconnect();
+      b.disconnect();
+      await app.close();
+    }
+  });
+
+  it('finishes an in-flight subgroup join before a course kick removes every affected subscription for the member', async () => {
+    const courseId = '6a0000000000000000000001';
+    const subgroupId = '6a0000000000000000000002';
+    const { app, url } = await startGateway();
+    const gateway = app.get(MessagesGateway);
+    const tab = createClient(url, signStudentToken(30));
+    const secondTab = createClient(url, signStudentToken(30));
+    const observer = createClient(url, signStudentToken(30, 'ST002'));
+    const checkingRoster = deferred();
+    const resumeJoin = deferred();
+    roomsService.validateRoomAccess.mockImplementation(async (_, roomId) => ({
+      _id: roomId,
+    }));
+
+    try {
+      const [joining, alreadyJoined, watching] = await Promise.all(
+        [tab, secondTab, observer].map((client) => connect(client, gateway)),
+      );
+      await gateway.joinRoom(alreadyJoined, { roomId: courseId });
+      await gateway.joinRoom(alreadyJoined, { roomId: subgroupId });
+      await gateway.joinRoom(watching, { roomId: subgroupId });
+      roomsService.getRoomMembers.mockImplementationOnce(async () => {
+        checkingRoster.resolve();
+        await resumeJoin.promise;
+        return [];
+      });
+      const join = gateway.joinRoom(joining, { roomId: subgroupId });
+      await checkingRoster.promise;
+      expect(joining.rooms.has(`room:${subgroupId}`)).toBe(false);
+
+      roomsService.kickMember.mockImplementationOnce(
+        async (_, studentId, beforeCommit) => {
+          expect(joining.rooms.has(`room:${subgroupId}`)).toBe(true);
+          const roomIds = [courseId, subgroupId];
+          await beforeCommit(roomIds);
+          expect(
+            await gateway.server.in(`room:${courseId}`).allSockets(),
+          ).toEqual(new Set());
+          expect(
+            await gateway.server.in(`room:${subgroupId}`).allSockets(),
+          ).toEqual(new Set([watching.id]));
+          return { roomIds, studentId };
+        },
+      );
+      const kick = gateway.kickMember(courseId, 'ST001');
+      resumeJoin.resolve();
+
+      await expect(join).resolves.toMatchObject({
+        success: true,
+        roomId: subgroupId,
+      });
+      await expect(kick).resolves.toEqual({
+        roomIds: [courseId, subgroupId],
+        studentId: 'ST001',
+      });
+      expect(
+        await gateway.server.in(`room:${subgroupId}`).allSockets(),
+      ).toEqual(new Set([watching.id]));
+    } finally {
+      resumeJoin.resolve();
+      [tab, secondTab, observer].forEach((client) => client.disconnect());
+      await app.close();
+    }
+  });
+
+  it('queues a concurrent join until the kick commits and leaves the kicked socket outside the broadcast room', async () => {
+    const roomId = '6a0000000000000000000001';
+    const channel = `room:${roomId}`;
+    const { app, url } = await startGateway();
+    const gateway = app.get(MessagesGateway);
+    const client = createClient(url, signStudentToken(30));
+    const readyToCommit = deferred();
+    const commit = deferred();
+    const order: string[] = [];
+    let revoked = false;
+    roomsService.validateRoomAccess.mockImplementation(async () => {
+      order.push('check membership');
+      if (revoked)
+        throw new ForbiddenException('You are not a member of this room');
+      return { _id: roomId };
+    });
+
+    try {
+      const socket = await connect(client, gateway);
+      await gateway.joinRoom(socket, { roomId });
+      order.length = 0;
+      roomsService.kickMember.mockImplementationOnce(
+        async (_, studentId, beforeCommit) => {
+          await beforeCommit([roomId]);
+          readyToCommit.resolve();
+          await commit.promise;
+          revoked = true;
+          order.push('commit revocation');
+          return { roomIds: [roomId], studentId };
+        },
+      );
+
+      const kick = gateway.kickMember(roomId, 'ST001');
+      await readyToCommit.promise;
+      expect(socket.rooms.has(channel)).toBe(false);
+      const join = expect(gateway.joinRoom(socket, { roomId })).rejects.toThrow(
+        'not a member',
+      );
+      commit.resolve();
+      await kick;
+      await join;
+
+      expect(order).toEqual(['commit revocation', 'check membership']);
+      expect(await gateway.server.in(channel).allSockets()).toEqual(new Set());
+    } finally {
+      commit.resolve();
+      client.disconnect();
+      await app.close();
+    }
+  });
+
+  it('restores a subscription after a failed kick when the membership still exists', async () => {
+    const roomId = '6a0000000000000000000001';
+    const channel = `room:${roomId}`;
+    const { app, url } = await startGateway();
+    const gateway = app.get(MessagesGateway);
+    const client = createClient(url, signStudentToken(30));
+    roomsService.validateRoomAccess.mockResolvedValue({ _id: roomId });
+
+    try {
+      const socket = await connect(client, gateway);
+      await gateway.joinRoom(socket, { roomId });
+      roomsService.kickMember.mockImplementationOnce(
+        async (_, __, beforeCommit) => {
+          await beforeCommit([roomId]);
+          expect(socket.rooms.has(channel)).toBe(false);
+          throw new Error('Transaction aborted');
+        },
+      );
+      await expect(gateway.kickMember(roomId, 'ST001')).rejects.toThrow(
+        'Transaction aborted',
+      );
+      expect(socket.rooms.has(channel)).toBe(true);
+      expect(roomsService.validateRoomAccess).toHaveBeenCalledTimes(2);
+    } finally {
+      client.disconnect();
+      await app.close();
+    }
+  });
+
+  async function connect(client: ClientSocket, gateway: MessagesGateway) {
+    const ready = waitForEvent(client, 'connected');
+    client.connect();
+    await ready;
+    return gateway.server.sockets.sockets.get(client.id!)!;
+  }
+
+  function deferred() {
+    let resolve!: () => void;
+    const promise = new Promise<void>((done) => {
+      resolve = done;
+    });
+    return { promise, resolve };
+  }
+
   function signStudentToken(expiresIn: number, studentId = 'ST001') {
-    return jwtService.sign({ sub: studentId, roles: ['student'] }, { expiresIn });
+    return jwtService.sign(
+      { sub: studentId, roles: ['student'] },
+      { expiresIn },
+    );
   }
 
   function createClient(url: string, token?: string) {

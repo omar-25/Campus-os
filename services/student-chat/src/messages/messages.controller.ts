@@ -8,7 +8,6 @@ import {
   Body,
   Req,
   UseGuards,
-  ForbiddenException,
 } from '@nestjs/common';
 
 import { MessagesService } from './messages.service.js';
@@ -28,33 +27,34 @@ export class MessagesController {
 
   // Send a message
   @Post()
-  sendMessage(
-    @Req() request: any,
+  async sendMessage(
+    @Req()
+    request: {
+      user: { sub: string; roles: string[] };
+      headers?: { authorization?: string };
+    },
     @Body() dto: SendMessageDto,
   ) {
-    if (!request.user.roles.includes('student')) {
-      throw new ForbiddenException('Students only');
-    }
-
-    return this.messagesService.sendMessage(
+    const message = await this.messagesService.sendMessage(
       request.user.sub,
       dto,
+      request.user.roles,
+      request.headers?.authorization,
     );
+    this.messagesGateway.clearTyping(String(message.roomId), request.user.sub);
+    return message;
   }
 
   // Retrieve room message history
   @Get(':roomId')
   getMessages(
-    @Req() request: any,
+    @Req() request: { user: { sub: string; roles: string[] } },
     @Param('roomId') roomId: string,
   ) {
-    if (!request.user.roles.includes('student')) {
-      throw new ForbiddenException('Students only');
-    }
-
     return this.messagesService.getMessages(
       request.user.sub,
       roomId,
+      request.user.roles,
     );
   }
 

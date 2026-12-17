@@ -1,7 +1,10 @@
 import { ROLES, useSession, type User } from '@campus-os/web-session';
 import {
   ClipboardList,
+  Hash,
   LogOut,
+  MessageSquare,
+  Shield,
   ShoppingBag,
   Store,
   UserRound,
@@ -16,6 +19,8 @@ import { Brand } from './Brand';
 export function Shell({ user }: { user: User }) {
   const { signOut } = useSession();
   const { count } = useCart();
+  const isStudent = user.roles.includes('student');
+  const admin = isAdmin(user);
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -58,7 +63,26 @@ export function Shell({ user }: { user: User }) {
               </NavLink>
             )}
           </div>
-          {isAdmin(user) && (
+          {(isStudent || admin) && (
+            <>
+              <a href={isStudent ? '/chat/' : '/chat/manage'}>
+                <MessageSquare size={18} aria-hidden /> Chat
+              </a>
+              <div className="nav-children" role="group" aria-label="Chat">
+                {isStudent && (
+                  <a href="/chat/rooms">
+                    <Hash size={16} aria-hidden /> Course Rooms
+                  </a>
+                )}
+                {admin && (
+                  <a href="/chat/manage">
+                    <Shield size={16} aria-hidden /> Manage Rooms
+                  </a>
+                )}
+              </div>
+            </>
+          )}
+          {admin && (
             <a href="/accounts">
               <UsersRound size={18} aria-hidden /> Accounts
             </a>

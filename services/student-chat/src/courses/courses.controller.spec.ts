@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { CoursesController } from './courses.controller.js';
 import { CoursesService } from './courses.service.js';
@@ -9,7 +10,14 @@ describe('CoursesController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CoursesController],
-      providers: [CoursesService, JwtService],
+      providers: [
+        CoursesService,
+        JwtService,
+        {
+          provide: ConfigService,
+          useValue: new ConfigService({ NODE_ENV: 'test' }),
+        },
+      ],
     }).compile();
 
     controller = module.get<CoursesController>(CoursesController);

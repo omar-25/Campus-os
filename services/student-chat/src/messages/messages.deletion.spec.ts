@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Types } from 'mongoose';
 import type { Model } from 'mongoose';
+import type { AuthAccountsService } from '../auth/auth-accounts.service.js';
 
 import type { RoomsService } from '../rooms/rooms.service.js';
 import { MessagesService } from './messages.service.js';
@@ -31,6 +32,7 @@ describe('MessagesService.deleteMessage', () => {
   const service = new MessagesService(
     messageModel as unknown as Model<MessageDocument>,
     roomsService as unknown as RoomsService,
+    {} as AuthAccountsService,
   );
 
   beforeEach(() => {
@@ -48,6 +50,8 @@ describe('MessagesService.deleteMessage', () => {
     expect(roomsService.validateRoomAccess).toHaveBeenCalledWith(
       student.sub,
       roomId,
+      undefined,
+      student.roles,
     );
     expect(messageModel.findOneAndDelete).toHaveBeenCalledWith({
       _id: messageId,
@@ -99,7 +103,10 @@ describe('MessagesService.deleteMessage', () => {
     expect(messageModel.findOneAndDelete).not.toHaveBeenCalled();
   });
 
-  it('rejects other authenticated roles', async () => {
+  it('rejects an authenticated owner who has no room grant or enrollment access', async () => {
+    roomsService.validateRoomAccess.mockRejectedValueOnce(
+      new ForbiddenException(),
+    );
     await expect(
       service.deleteMessage({ ...student, roles: ['teacher'] }, messageId),
     ).rejects.toThrow(ForbiddenException);

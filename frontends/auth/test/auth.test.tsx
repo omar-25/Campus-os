@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { expect, test, vi } from 'vitest';
@@ -464,3 +464,30 @@ test('accounts without a food role see no food link', () => {
   open('/', login(['lecturer']));
   expect(screen.queryByRole('link', { name: 'Food' })).not.toBeInTheDocument();
 });
+
+test.each<[string, Role[], string, boolean]>([
+  ['student-only', ['student'], '/chat/', false],
+  ['admin-only', ['admin'], '/chat/manage', true],
+  ['combined-role', ['student', 'admin'], '/chat/', true],
+])(
+  'the Auth sidebar links to Chat for a %s account',
+  (_label, roles, destination, manage) => {
+    open('/', login(roles));
+    expect(screen.getByRole('link', { name: 'Chat' })).toHaveAttribute(
+      'href',
+      destination,
+    );
+    const group = screen.getByRole('group', { name: 'Chat' });
+    expect(group).toHaveClass('nav-children');
+    const children = within(group);
+    const courseRooms = children.queryByRole('link', { name: 'Course Rooms' });
+    if (roles.includes('student')) {
+      expect(courseRooms).toHaveAttribute('href', '/chat/rooms');
+    } else {
+      expect(courseRooms).not.toBeInTheDocument();
+    }
+    const management = children.queryByRole('link', { name: 'Manage Rooms' });
+    if (manage) expect(management).toHaveAttribute('href', '/chat/manage');
+    else expect(management).not.toBeInTheDocument();
+  },
+);

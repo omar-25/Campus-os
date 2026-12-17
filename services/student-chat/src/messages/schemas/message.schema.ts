@@ -1,8 +1,4 @@
-import {
-  Prop,
-  Schema,
-  SchemaFactory,
-} from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import type { HydratedDocument } from 'mongoose';
 
@@ -20,6 +16,9 @@ export class Message {
   @Prop({ required: true })
   senderId: string;
 
+  @Prop()
+  senderName?: string;
+
   @Prop({
     required: true,
     trim: true,
@@ -28,8 +27,7 @@ export class Message {
   content: string;
 }
 
-export const MessageSchema =
-  SchemaFactory.createForClass(Message);
+export const MessageSchema = SchemaFactory.createForClass(Message);
 
 MessageSchema.index({
   roomId: 1,

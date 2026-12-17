@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import type { Role } from '@campus-os/web-session';
 import { expect, test, vi } from 'vitest';
 import { leave } from '../src/leave';
 import {
@@ -328,11 +329,9 @@ test('the sidebar keeps the same top items as the account pages, with food pages
 
   expect(nav.getByRole('link', { name: 'Food' })).toHaveClass('active');
   const food = within(nav.getByRole('group', { name: 'Food' }));
-  expect(food.getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
-    'Order food',
-    'Cart',
-    'My orders',
-  ]);
+  expect(
+    food.getAllByRole('link').map((link) => link.textContent?.trim()),
+  ).toEqual(['Order food', 'Cart', 'My orders']);
   expect(food.getByRole('link', { name: 'Order food' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -345,11 +344,40 @@ test('admins also get Accounts, and Manage shops under Food', async () => {
   open('/manage', login(['admin']));
   const nav = within(await screen.findByRole('navigation', { name: 'Main' }));
   const food = within(nav.getByRole('group', { name: 'Food' }));
-  expect(food.getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
-    'Manage shops',
-  ]);
+  expect(
+    food.getAllByRole('link').map((link) => link.textContent?.trim()),
+  ).toEqual(['Manage shops']);
   expect(nav.getByRole('link', { name: 'Accounts' })).toHaveAttribute(
     'href',
     '/accounts',
   );
 });
+
+test.each<[string, Role[], string, boolean]>([
+  ['student-only', ['student'], '/chat/', false],
+  ['admin-only', ['admin'], '/chat/manage', true],
+  ['combined-role', ['student', 'admin'], '/chat/', true],
+])(
+  'the Food sidebar links to Chat for a %s account',
+  async (_label, roles, destination, manage) => {
+    gateway(['GET', '/food/shops', [200, []]]);
+    open('/', login(roles));
+    const nav = within(await screen.findByRole('navigation', { name: 'Main' }));
+    expect(nav.getByRole('link', { name: 'Chat' })).toHaveAttribute(
+      'href',
+      destination,
+    );
+    const group = nav.getByRole('group', { name: 'Chat' });
+    expect(group).toHaveClass('nav-children');
+    const children = within(group);
+    const courseRooms = children.queryByRole('link', { name: 'Course Rooms' });
+    if (roles.includes('student')) {
+      expect(courseRooms).toHaveAttribute('href', '/chat/rooms');
+    } else {
+      expect(courseRooms).not.toBeInTheDocument();
+    }
+    const management = children.queryByRole('link', { name: 'Manage Rooms' });
+    if (manage) expect(management).toHaveAttribute('href', '/chat/manage');
+    else expect(management).not.toBeInTheDocument();
+  },
+);

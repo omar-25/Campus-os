@@ -18,12 +18,20 @@ export class Membership {
 
   @Prop({ default: Date.now })
   joinedAt: Date;
+
+  @Prop({ default: false })
+  muted?: boolean;
+
+  @Prop()
+  displayName?: string;
+
+  @Prop()
+  grantedBy?: string;
+
+  @Prop()
+  grantedAt?: Date;
 }
 
-export const MembershipSchema =
-  SchemaFactory.createForClass(Membership);
+export const MembershipSchema = SchemaFactory.createForClass(Membership);
 
-MembershipSchema.index(
-  { roomId: 1, studentId: 1 },
-  { unique: true },
-);
+MembershipSchema.index({ roomId: 1, studentId: 1 }, { unique: true });
