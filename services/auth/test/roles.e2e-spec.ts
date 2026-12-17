@@ -8,6 +8,8 @@ import request from 'supertest';
 import { AuthModule } from '../src/auth/auth.module.js';
 import { UsersRepository } from '../src/users/user.repositoy.js';
 import { User } from '../src/users/users.schema.js';
+import { PasswordReset } from '../src/password/password-reset.schema.js';
+import { PendingSignup } from '../src/signup/pending-signup.schema.js';
 
 describe('User administration (e2e)', () => {
   let app: INestApplication<Server>;
@@ -49,6 +51,10 @@ describe('User administration (e2e)', () => {
       .overrideProvider(UsersRepository)
       .useValue(repository)
       .overrideProvider(getModelToken(User.name))
+      .useValue({})
+      .overrideProvider(getModelToken(PasswordReset.name))
+      .useValue({})
+      .overrideProvider(getModelToken(PendingSignup.name))
       .useValue({})
       .compile();
 

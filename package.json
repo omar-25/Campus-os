@@ -1,13 +1,18 @@
 {
   "private": true,
   "workspaces": [
+    "frontends/*",
     "services/*"
   ],
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "dependency-cruiser": "^18.9.1",
     "typescript": "^6.0.3"
   },
   "scripts": {
+    "dev": "concurrently -n gateway,auth,web -c blue,green,cyan \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run dev:frontend\"",
+    "dev:services": "concurrently -n gateway,auth, -c blue,green,magenta,yellow \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run start:dev -w student-chat\" \"npm start -w help-hub\"",
+    "dev:frontend": "npm run dev -w auth-frontend",
     "check:boundaries": "depcruise \"@(services|frontends|packages)\" --output-type err-long"
   }
 }
