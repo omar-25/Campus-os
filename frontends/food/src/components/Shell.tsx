@@ -1,5 +1,6 @@
 import { ROLES, useSession, type User } from '@campus-os/web-session';
 import {
+  CalendarDays,
   ClipboardList,
   LogOut,
   ShoppingBag,
@@ -58,6 +59,11 @@ export function Shell({ user }: { user: User }) {
               </NavLink>
             )}
           </div>
+          {canOrder(user) && (
+            <a href="/deadlines/">
+              <CalendarDays size={18} aria-hidden /> Deadlines
+            </a>
+          )}
           {isAdmin(user) && (
             <a href="/accounts">
               <UsersRound size={18} aria-hidden /> Accounts

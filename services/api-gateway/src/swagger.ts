@@ -7,6 +7,7 @@ const services = [
   { name: 'Chat', envKey: 'CHAT_SERVICE_URL', prefix: 'chat' },
   { name: 'Help Hub', envKey: 'HELP_SERVICE_URL', prefix: 'help' },
   { name: 'Food', envKey: 'FOOD_SERVICE_URL', prefix: 'food' },
+  { name: 'Deadlines', envKey: 'DEADLINES_SERVICE_URL', prefix: 'deadlines' },
 ];
 
 export function setupSwagger(

@@ -1,4 +1,4 @@
-import { LogOut, UserRound, UsersRound, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, LogOut, UserRound, UsersRound, UtensilsCrossed } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { ROLES, type User } from '../api';
 import { useSession } from '@campus-os/web-session';
@@ -21,6 +21,11 @@ export function Shell({ user }: { user: User }) {
             // A separate frontend at /food/, so a page load, not a NavLink.
             <a href="/food/">
               <UtensilsCrossed size={18} aria-hidden /> Food
+            </a>
+          )}
+          {user.roles.includes('student') && (
+            <a href="/deadlines/">
+              <CalendarDays size={18} aria-hidden /> Deadlines
             </a>
           )}
           {user.roles.includes('admin') && (

@@ -51,6 +51,12 @@ async function bootstrap() {
     proxyService.createProxy('Food', 'FOOD_SERVICE_URL', 'food'),
   );
 
+  app.use(
+    '/api/deadlines',
+    authenticate,
+    proxyService.createProxy('Deadlines', 'DEADLINES_SERVICE_URL', 'deadlines'),
+  );
+
   const port = Number(configService.get('PORT') ?? 4000);
 
   await app.listen(port);

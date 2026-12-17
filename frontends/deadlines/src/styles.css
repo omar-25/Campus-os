@@ -1,0 +1,146 @@
+.deadline-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.deadline-page-heading h1,
+.deadline-section p,
+.deadline-dialog-heading h2 {
+  margin: 0;
+}
+
+.deadline-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(270px, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.deadline-grid .card {
+  min-width: 0;
+  max-width: none;
+}
+
+.deadline-section + .deadline-section {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  padding-top: 16px;
+}
+
+.deadline-list,
+.deadline-reminders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deadline-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 52px;
+}
+
+.deadline-row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.deadline-name {
+  display: grid;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.deadline-row .chip {
+  padding-inline: 9px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.deadline-urgent {
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+.deadline-done {
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+.deadline-reminder,
+.deadline-load-error {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.deadline-reminder svg {
+  flex: none;
+}
+
+.deadline-dialog {
+  width: min(460px, calc(100% - 24px));
+  color: var(--navy);
+}
+
+.deadline-dialog::backdrop {
+  background: rgb(15 23 42 / 45%);
+}
+
+.deadline-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.deadline-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deadline-delete {
+  margin-right: auto;
+}
+
+.deadline-delete,
+.deadline-danger {
+  color: var(--red);
+}
+
+.deadline-danger {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.deadline-danger:hover {
+  color: white;
+  background: var(--red);
+}
+
+@media (max-width: 1260px) {
+  .deadline-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 460px) {
+  .deadline-grid .card {
+    padding: 16px;
+  }
+
+  .deadline-row {
+    gap: 6px;
+  }
+}

@@ -16,6 +16,12 @@ export default defineConfig(({ mode }) => {
       // The food app is served at /food/; a bare /food would be a 404 there.
       rewrite: (path: string) => path.replace(/^\/food(?=\?|$)/, '/food/'),
     },
+    '^/deadlines(/|$|\\?)': {
+      target: env.DEADLINES_FRONTEND_URL ?? 'http://localhost:3002',
+      ws: true, // the deadlines app's hot reload
+      // The deadlines app is served at /deadlines/; a bare /deadlines would be a 404 there.
+      rewrite: (path: string) => path.replace(/^\/deadlines(?=\?|$)/, '/deadlines/'),
+    },
   };
 
   return {
