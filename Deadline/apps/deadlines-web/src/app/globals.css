@@ -1,0 +1,189 @@
+:root {
+  color-scheme: light;
+  --ink: #101829;
+  --muted: #516075;
+  --background: #f5f7fa;
+  --sidebar: #e8eef4;
+  --panel: #fff;
+  --line: #dce5ef;
+  --blue: #1d3da5;
+  --blue-hover: #173287;
+  --yellow: #ffc541;
+  color: var(--ink);
+  background: var(--background);
+  font-family: "Inter", "Aptos", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .65; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.75rem; font-weight: 720; letter-spacing: -.045em; line-height: 1.2; }
+h2 { font-size: 1rem; font-weight: 690; letter-spacing: -.017em; }
+a { color: inherit; text-decoration: none; }
+.sr-only, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link:focus {
+  position: fixed;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  padding: 10px 14px;
+  color: white;
+  background: var(--blue);
+  border-radius: 8px;
+}
+.campus-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100dvh; }
+.sidebar {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 24px 15px;
+  background: var(--sidebar);
+}
+.brand { display: flex; align-items: center; gap: 9px; padding: 0 6px; font-size: 1.19rem; font-weight: 750; letter-spacing: -.045em; }
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  background: var(--yellow);
+  border-radius: 9px;
+}
+.campus-nav { display: grid; margin: 20px 0 28px; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: white;
+  font-size: .91rem;
+  font-weight: 600;
+}
+.nav-item svg { flex: 0 0 auto; color: var(--yellow); }
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  margin-top: auto;
+  padding: 8px 11px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: .84rem;
+  font-weight: 600;
+}
+.profile-icon { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 50%; color: var(--yellow); background: var(--ink); }
+.workspace { width: 100%; min-width: 0; max-width: 1440px; padding: 25px 30px 48px; }
+.page-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 42px; margin-bottom: 22px; }
+.primary, .secondary, .danger, .text-danger, .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: .86rem;
+  font-weight: 620;
+}
+.primary, .danger { color: white; background: var(--blue); }
+.primary:not(:disabled):hover { background: var(--blue-hover); }
+.secondary { border-color: var(--line); color: var(--blue); background: var(--panel); }
+.secondary:not(:disabled):hover, .icon-button:not(:disabled):hover { background: var(--background); }
+.danger { background: #a12620; }
+.danger:not(:disabled):hover { background: #881b17; }
+.text-danger, .icon-button { padding-inline: 9px; background: transparent; color: #a12620; }
+.text-danger:not(:disabled):hover { text-decoration: underline; }
+.icon-button { min-height: 36px; padding-inline: 8px; color: var(--muted); }
+.deadline-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr); gap: 22px; align-items: start; }
+.panel { padding: 21px 20px; border: 1px solid var(--line); border-radius: 17px; background: var(--panel); min-width: 0; }
+.deadline-section + .deadline-section { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.deadline-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+.deadline-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 53px; }
+.deadline-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+.deadline-name { display: grid; gap: 2px; justify-items: start; text-align: left; border: 0; background: transparent; color: inherit; min-width: 0; padding: 5px 0; }
+.deadline-title { font-size: .92rem; font-weight: 620; overflow-wrap: anywhere; }
+.deadline-title svg { vertical-align: -1px; margin-left: 6px; color: var(--muted); opacity: .65; }
+.deadline-name:hover .deadline-title, .deadline-name:focus-visible .deadline-title { color: var(--blue); text-decoration: underline; }
+.deadline-course { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: .73rem; font-weight: 620; line-height: 1.2; white-space: nowrap; }
+.badge.red { color: #8f211a; background: #fbe3df; }
+.badge.yellow { color: #684a00; background: #fff0c5; }
+.badge.blue { color: #244780; background: #dceafe; }
+.badge.green { color: #1e6947; background: #dff2e8; }
+.empty-copy { margin-top: 12px; font-size: .875rem; line-height: 1.5; color: var(--muted); }
+.status-panel { max-width: 550px; }
+.status-panel button { margin-top: 14px; }
+.notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 15px; border: 1px solid transparent; border-radius: 11px; font-size: .875rem; line-height: 1.45; }
+.notice svg { flex: 0 0 auto; margin-top: 1px; }
+.notice.error { margin-bottom: 14px; color: #8f211a; background: #fff0ef; border-color: #f3d5d0; }
+.notice.reminder { color: #614600; background: #fff4d3; border-color: #f6e5a7; }
+.reminders { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0 0 16px; }
+.skeleton-panel { display: grid; gap: 14px; }
+.skeleton-panel i { display: block; width: 90%; height: 13px; border-radius: 6px; background: #e4ebf4; }
+.skeleton-panel i:first-child { width: 33%; }
+.skeleton-panel i:last-child { width: 65%; }
+dialog {
+  width: min(445px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 21px;
+  box-shadow: 0 22px 70px #16274329;
+}
+dialog::backdrop { background: #10182975; }
+.dialog-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.dialog-top h2 { font-size: 1.2rem; }
+.deadline-form { display: grid; gap: 13px; }
+.deadline-form label { display: grid; gap: 6px; font-size: .875rem; font-weight: 620; }
+.deadline-form input, .deadline-form select { min-width: 0; width: 100%; min-height: 41px; padding: 8px 10px; color: var(--ink); background: var(--panel); border: 1px solid #cbd7e5; border-radius: 8px; }
+.field-hint { font-size: .75rem; color: var(--muted); font-weight: 400; }
+.field-error { color: #8f211a; font-size: .84rem; line-height: 1.4; }
+.delete-copy { margin-bottom: 16px; line-height: 1.45; }
+.dialog-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 5px; }
+.dialog-actions .text-danger { margin-right: auto; }
+
+@media (max-width: 970px) {
+  .campus-shell { grid-template-columns: 178px minmax(0, 1fr); }
+  .workspace { padding-inline: 22px; }
+  .deadline-grid { gap: 14px; }
+  .panel { padding-inline: 15px; }
+}
+@media (max-width: 815px) {
+  .deadline-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 580px) {
+  .campus-shell { display: block; }
+  .sidebar { min-height: 0; padding: 12px 16px 8px; }
+  .brand { padding: 0; }
+  .brand-icon { width: 29px; height: 29px; }
+  .campus-nav { display: flex; margin: 8px 0 0; padding: 2px 0 4px; }
+  .nav-item { flex: 0 0 auto; gap: 6px; padding: 7px 8px; min-height: 33px; font-size: .79rem; }
+  .profile { display: none; }
+  .workspace { padding: 17px 15px 36px; }
+  .page-top { margin-bottom: 14px; }
+  .deadline-row { gap: 8px; }
+  h1 { font-size: 1.5rem; }
+}

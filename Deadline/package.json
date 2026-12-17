@@ -1,0 +1,21 @@
+{
+  "name": "campus-os-deadlines",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names service,web \"npm run dev -w deadline-service\" \"npm run dev -w deadline-web\"",
+    "dev:demo": "cross-env DEADLINE_DEMO_MODE=true npm run dev",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "cross-env": "^10.1.0"
+  }
+}
