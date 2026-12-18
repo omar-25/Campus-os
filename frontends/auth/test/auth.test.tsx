@@ -473,6 +473,7 @@ test.each<[string, Role[], string, boolean]>([
   'the Auth sidebar links to Chat for a %s account',
   (_label, roles, destination, manage) => {
     open('/', login(roles));
+    expect(screen.getByRole('link', { name: 'Help Hub' })).toHaveAttribute('href', '/help/');
     expect(screen.getByRole('link', { name: 'Chat' })).toHaveAttribute(
       'href',
       destination,
@@ -483,6 +484,7 @@ test.each<[string, Role[], string, boolean]>([
     const courseRooms = children.queryByRole('link', { name: 'Course Rooms' });
     if (roles.includes('student')) {
       expect(courseRooms).toHaveAttribute('href', '/chat/rooms');
+      expect(courseRooms?.querySelector('svg')).toHaveClass('lucide-messages-square');
     } else {
       expect(courseRooms).not.toBeInTheDocument();
     }

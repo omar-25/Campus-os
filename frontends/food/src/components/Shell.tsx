@@ -1,9 +1,10 @@
 import { ROLES, useSession, type User } from '@campus-os/web-session';
 import {
+  CircleHelp,
   ClipboardList,
-  Hash,
   LogOut,
   MessageSquare,
+  MessagesSquare,
   Shield,
   ShoppingBag,
   Store,
@@ -71,7 +72,7 @@ export function Shell({ user }: { user: User }) {
               <div className="nav-children" role="group" aria-label="Chat">
                 {isStudent && (
                   <a href="/chat/rooms">
-                    <Hash size={16} aria-hidden /> Course Rooms
+                    <MessagesSquare size={16} aria-hidden /> Course Rooms
                   </a>
                 )}
                 {admin && (
@@ -82,6 +83,9 @@ export function Shell({ user }: { user: User }) {
               </div>
             </>
           )}
+          <a href="/help/">
+            <CircleHelp size={18} aria-hidden /> Help Hub
+          </a>
           {admin && (
             <a href="/accounts">
               <UsersRound size={18} aria-hidden /> Accounts

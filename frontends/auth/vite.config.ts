@@ -21,6 +21,11 @@ export default defineConfig(({ mode }) => {
       ws: true,
       rewrite: (path: string) => path.replace(/^\/chat(?=\?|$)/, '/chat/'),
     },
+    '^/help(/|$|\\?)': {
+      target: env.HELP_FRONTEND_URL ?? 'http://localhost:3003',
+      ws: true,
+      rewrite: (path: string) => path.replace(/^\/help(?=\?|$)/, '/help/'),
+    },
   };
 
   return {
