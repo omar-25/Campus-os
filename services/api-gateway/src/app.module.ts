@@ -10,7 +10,10 @@ import { JwtMiddleware } from './auth/jwt.middleware.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [() => ({ DEADLINES_SERVICE_URL: 'http://localhost:4010' })],
+      load: [() => ({
+        DEADLINES_SERVICE_URL: 'http://localhost:4010',
+        COMPLAINTS_SERVICE_URL: 'http://127.0.0.1:4020',
+      })],
     }),
     ProxyModule,
     AuthModule,

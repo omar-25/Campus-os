@@ -1,4 +1,4 @@
-import { CalendarDays, LogOut, UserRound, UsersRound, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, LogOut, MessageSquareWarning, UserRound, UsersRound, UtensilsCrossed } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { ROLES, type User } from '../api';
 import { useSession } from '@campus-os/web-session';
@@ -26,6 +26,11 @@ export function Shell({ user }: { user: User }) {
           {user.roles.includes('student') && (
             <a href="/deadlines/">
               <CalendarDays size={18} aria-hidden /> Deadlines
+            </a>
+          )}
+          {user.roles.some((role) => role === 'student' || role === 'admin') && (
+            <a href="/complaints/">
+              <MessageSquareWarning size={18} aria-hidden /> Complaints
             </a>
           )}
           {user.roles.includes('admin') && (

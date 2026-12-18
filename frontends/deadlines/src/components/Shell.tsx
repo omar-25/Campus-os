@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ClipboardList,
   LogOut,
+  MessageSquareWarning,
   UserRound,
   UsersRound,
   UtensilsCrossed,
@@ -38,6 +39,11 @@ export function Shell({ user }: { user: User }) {
                 </NavLink>
               </div>
             </>
+          )}
+          {user.roles.some((role) => role === 'student' || role === 'admin') && (
+            <a href="/complaints/">
+              <MessageSquareWarning size={18} aria-hidden /> Complaints
+            </a>
           )}
           {user.roles.includes('admin') && (
             <a href="/accounts">

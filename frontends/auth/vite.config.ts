@@ -22,6 +22,11 @@ export default defineConfig(({ mode }) => {
       // The deadlines app is served at /deadlines/; a bare /deadlines would be a 404 there.
       rewrite: (path: string) => path.replace(/^\/deadlines(?=\?|$)/, '/deadlines/'),
     },
+    '^/complaints(/|$|\\?)': {
+      target: env.COMPLAINTS_FRONTEND_URL ?? 'http://localhost:3004',
+      ws: true,
+      rewrite: (path: string) => path.replace(/^\/complaints(?=\?|$)/, '/complaints/'),
+    },
   };
 
   return {

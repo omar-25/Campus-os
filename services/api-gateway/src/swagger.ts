@@ -8,6 +8,7 @@ const services = [
   { name: 'Help Hub', envKey: 'HELP_SERVICE_URL', prefix: 'help' },
   { name: 'Food', envKey: 'FOOD_SERVICE_URL', prefix: 'food' },
   { name: 'Deadlines', envKey: 'DEADLINES_SERVICE_URL', prefix: 'deadlines' },
+  { name: 'Complaints', envKey: 'COMPLAINTS_SERVICE_URL', prefix: 'complaints' },
 ];
 
 export function setupSwagger(

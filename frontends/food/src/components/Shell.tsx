@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ClipboardList,
   LogOut,
+  MessageSquareWarning,
   ShoppingBag,
   Store,
   UserRound,
@@ -62,6 +63,11 @@ export function Shell({ user }: { user: User }) {
           {canOrder(user) && (
             <a href="/deadlines/">
               <CalendarDays size={18} aria-hidden /> Deadlines
+            </a>
+          )}
+          {user.roles.some((role) => role === 'student' || role === 'admin') && (
+            <a href="/complaints/">
+              <MessageSquareWarning size={18} aria-hidden /> Complaints
             </a>
           )}
           {isAdmin(user) && (
