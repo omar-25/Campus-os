@@ -77,12 +77,16 @@ describe('Campus OS session and navigation', () => {
       'Course Rooms',
       'Manage Rooms',
       'Subgroup Requests',
+      'Help Hub',
       'Accounts',
     ]);
     expect(navigation.getByRole('link', { name: 'Food' })).toHaveAttribute(
       'href',
       '/food/',
     );
+    expect(navigation.getByRole('link', { name: 'Help Hub' })).toHaveAttribute('href', '/help/');
+    expect(navigation.getByRole('link', { name: 'Course Rooms' }).querySelector('svg'))
+      .toHaveClass('lucide-messages-square');
     expect(
       await screen.findByText('You have no courses available.'),
     ).toBeVisible();

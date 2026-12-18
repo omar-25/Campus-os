@@ -1,5 +1,6 @@
 import { ROLES, useSession, type User } from '@campus-os/web-session';
 import {
+  CircleHelp,
   MessagesSquare,
   ClipboardList,
   LogOut,
@@ -55,6 +56,9 @@ export function Shell({ user }: { user: User }) {
               </div>
             </>
           )}
+          <a href="/help/">
+            <CircleHelp size={18} aria-hidden /> Help Hub
+          </a>
           {isAdmin && (
             <a href="/accounts">
               <UsersRound size={18} aria-hidden /> Accounts

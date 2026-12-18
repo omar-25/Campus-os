@@ -363,6 +363,7 @@ test.each<[string, Role[], string, boolean]>([
     gateway(['GET', '/food/shops', [200, []]]);
     open('/', login(roles));
     const nav = within(await screen.findByRole('navigation', { name: 'Main' }));
+    expect(nav.getByRole('link', { name: 'Help Hub' })).toHaveAttribute('href', '/help/');
     expect(nav.getByRole('link', { name: 'Chat' })).toHaveAttribute(
       'href',
       destination,
@@ -373,6 +374,7 @@ test.each<[string, Role[], string, boolean]>([
     const courseRooms = children.queryByRole('link', { name: 'Course Rooms' });
     if (roles.includes('student')) {
       expect(courseRooms).toHaveAttribute('href', '/chat/rooms');
+      expect(courseRooms?.querySelector('svg')).toHaveClass('lucide-messages-square');
     } else {
       expect(courseRooms).not.toBeInTheDocument();
     }

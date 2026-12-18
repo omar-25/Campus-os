@@ -11,9 +11,10 @@
     "typescript": "^6.0.3"
   },
   "scripts": {
-    "dev": "concurrently -n gateway,auth,food,web -c blue,green,red,cyan \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run start:dev -w food-ordering\" \"npm run dev:frontend\"",
+    "predev": "node scripts/check-dev-ports.mjs",
+    "dev": "concurrently -n gateway,auth,chat,help,food,auth-web,food-web,chat-web,help-web -c blue,green,magenta,yellow,red,cyan,yellow,magenta,blue \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run start:dev -w student-chat\" \"npm start -w help-hub\" \"npm run start:dev -w food-ordering\" \"npm run dev -w auth-frontend\" \"npm run dev -w food-frontend\" \"npm run dev -w chat-frontend\" \"npm run dev -w help-frontend\"",
     "dev:services": "concurrently -n gateway,auth,chat,help,food -c blue,green,magenta,yellow,red \"npm run start:dev -w api-gateway\" \"npm run start:dev -w auth\" \"npm run start:dev -w student-chat\" \"npm start -w help-hub\" \"npm run start:dev -w food-ordering\"",
-    "dev:frontend": "concurrently -n auth-web,food-web,chat-web -c cyan,yellow,magenta \"npm run dev -w auth-frontend\" \"npm run dev -w food-frontend\" \"npm run dev -w chat-frontend\"",
+    "dev:frontend": "concurrently -n auth-web,food-web,chat-web,help-web -c cyan,yellow,magenta,blue \"npm run dev -w auth-frontend\" \"npm run dev -w food-frontend\" \"npm run dev -w chat-frontend\" \"npm run dev -w help-frontend\"",
     "check:boundaries": "depcruise \"@(services|frontends|packages)\" --output-type err-long"
   }
 }

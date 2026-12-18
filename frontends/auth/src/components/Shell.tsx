@@ -1,7 +1,8 @@
 import {
-  Hash,
+  CircleHelp,
   LogOut,
   MessageSquare,
+  MessagesSquare,
   Shield,
   UserRound,
   UsersRound,
@@ -41,7 +42,7 @@ export function Shell({ user }: { user: User }) {
               <div className="nav-children" role="group" aria-label="Chat">
                 {isStudent && (
                   <a href="/chat/rooms">
-                    <Hash size={16} aria-hidden /> Course Rooms
+                    <MessagesSquare size={16} aria-hidden /> Course Rooms
                   </a>
                 )}
                 {isAdmin && (
@@ -52,6 +53,9 @@ export function Shell({ user }: { user: User }) {
               </div>
             </>
           )}
+          <a href="/help/">
+            <CircleHelp size={18} aria-hidden /> Help Hub
+          </a>
           {isAdmin && (
             <NavLink to="/accounts">
               <UsersRound size={18} aria-hidden /> Accounts
